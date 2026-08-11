@@ -3,6 +3,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck disable=SC1091
+source "$ROOT/scripts/platform.sh"
 NS3_DIR="${NS3_DIR:-$ROOT/ns-3}"
 
 if [[ ! -d "$NS3_DIR" ]]; then

@@ -3,6 +3,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck disable=SC1091
+source "$ROOT/scripts/platform.sh"
 NS3_DIR="${NS3_DIR:-$ROOT/ns-3}"
 RESULTS_DIR="${RESULTS_DIR:-$ROOT/results}"
 SIM_TIME="${SIM_TIME:-300}"
@@ -35,7 +37,7 @@ build_if_missing() {
   binary="$(find_binary "$target")"
   if [[ -z "$binary" ]]; then
     echo "==> Building simulations..."
-    (cd "$NS3_DIR/build" && cmake --build . -j"$(sysctl -n hw.ncpu 2>/dev/null || echo 4)")
+    (cd "$NS3_DIR/build" && cmake --build . -j"$(parallel_jobs)")
     binary="$(find_binary "$target")"
   fi
   echo "$binary"

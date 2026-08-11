@@ -10,6 +10,15 @@
     \includegraphics[width=\linewidth]{01_chart_aodv_comparison.png}
     \column{0.43\textwidth}
     \scriptsize
+    \textbf{What this chart shows}
+    \begin{itemize}
+      \item Three metrics for \textbf{AODV} across four scenarios
+      \item \textbf{PDR}: delivered packets / sent packets (\%)
+      \item \textbf{Delay}: average end-to-end time (seconds)
+      \item \textbf{Throughput}: useful data rate (kbps)
+      \item Bars: Baseline, +Security, +Blackhole, +IDS
+    \end{itemize}
+    \vspace{0.2cm}
     \begin{tabular}{@{}lrrr@{}}
       \toprule
       Scenario & PDR & Delay & Thr. \\
@@ -20,7 +29,7 @@
       + IDS & \AODVidsPDR\% & 0.249 & 122.0 \\
       \bottomrule
     \end{tabular}
-    \vspace{0.3cm}
+    \vspace{0.2cm}
     \small Baseline PDR \AODVbPDR\% with units near command centre.
   \end{columns}
 \end{frame}
@@ -31,6 +40,14 @@
     \includegraphics[width=\linewidth]{02_chart_olsr_comparison.png}
     \column{0.43\textwidth}
     \scriptsize
+    \textbf{What this chart shows}
+    \begin{itemize}
+      \item Same three metrics, but for \textbf{OLSR} routing
+      \item Compare how link-state routing reacts to security and attacks
+      \item Higher throughput than AODV in several cases
+      \item Security can \textbf{raise} PDR on OLSR (see green bar)
+    \end{itemize}
+    \vspace{0.2cm}
     \begin{tabular}{@{}lrrr@{}}
       \toprule
       Scenario & PDR & Delay & Thr. \\
@@ -41,27 +58,53 @@
       + IDS & \OLSRidsPDR\% & 0.261 & 170.0 \\
       \bottomrule
     \end{tabular}
-    \vspace{0.3cm}
+    \vspace{0.2cm}
     \small Security improves OLSR PDR from \OLSRbPDR\% to \OLSRsPDR\%.
   \end{columns}
 \end{frame}
 
 \begin{frame}{Blackhole Attack Impact}
-  \includegraphics[width=0.92\linewidth]{04_chart_attack_impact.png}
-  \small Attack impact on packet delivery for AODV and OLSR routing protocols.
+  \includegraphics[width=0.88\linewidth]{04_chart_attack_impact.png}
+  \vspace{0.2cm}
+  \small
+  \textbf{What this chart shows:} PDR (\%) for AODV and OLSR under three conditions ---
+  \textbf{Baseline} (no attack), \textbf{Under Blackhole} (node 50 drops packets), and
+  \textbf{IDS + Security} (attack with detection enabled).
+  Lower bars mean more packets lost. Red annotations show the PDR drop caused by the attack.
 \end{frame}
 
 \begin{frame}{AODV vs OLSR Comparison}
-  \includegraphics[width=0.95\linewidth]{05_chart_routing_comparison.png}
+  \includegraphics[width=0.92\linewidth]{05_chart_routing_comparison.png}
+  \vspace{0.2cm}
+  \small
+  \textbf{What this chart shows:} Side-by-side comparison of \textbf{AODV} (blue) and
+  \textbf{OLSR} (purple) for each scenario type. Each row panel uses the same metric:
+  PDR (\%), average delay (s), and throughput (kbps). Use this slide to argue which
+  protocol performs better under normal, secured, and attacked conditions.
 \end{frame}
 
 \begin{frame}{Security Overhead}
-  \includegraphics[width=0.75\linewidth]{06_chart_security_overhead.png}
-  \small Change in PDR and delay when security layer is enabled (vs baseline).
+  \includegraphics[width=0.72\linewidth]{06_chart_security_overhead.png}
+  \vspace{0.2cm}
+  \small
+  \textbf{What this chart shows:} Change in performance when the security layer
+  (AES-128 + HMAC-SHA256, +\SecurityOverhead\ bytes/packet) is enabled vs baseline.
+  Green bars = PDR change (\%); orange bars = delay change (seconds). Values near zero
+  mean low overhead; negative PDR change means security reduced delivery slightly.
 \end{frame}
 
 \begin{frame}{Executive Summary}
   \includegraphics[width=0.98\linewidth]{07_dashboard_summary.png}
+  \vspace{0.1cm}
+  \scriptsize
+  \textbf{What this dashboard contains:}
+  \begin{itemize}
+    \item \textbf{Top left}: PDR for six key scenarios (AODV/OLSR baseline, blackhole, IDS)
+    \item \textbf{Top right}: Key numbers --- network size, baseline PDR, attack drop, IDS recovery
+    \item \textbf{Bottom left}: Delay trend across Base / Sec / BH / IDS for both protocols
+    \item \textbf{Bottom centre}: Throughput trend for the same scenario sequence
+    \item \textbf{Bottom right}: Broadcast stress test (100 units) --- PDR, delay, throughput
+  \end{itemize}
 \end{frame}
 
 \begin{frame}[fragile]{IDS Detection}
@@ -94,11 +137,14 @@
     \column{0.5\textwidth}
     \includegraphics[width=\linewidth]{03_chart_broadcast.png}
     \column{0.46\textwidth}
+    \small
+    \textbf{What this chart shows}
     \begin{itemize}
-      \item 100 field units (double main scenario)
-      \item Same operational zone model
-      \item PDR drops to \BroadcastPDR\%
-      \item Shows scalability limit of flat MANET
+      \item Single-scenario summary with \textbf{100 field units}
+      \item Three bars: PDR (\%), end-to-end delay (s), throughput (kbps)
+      \item Same operational zone model as main simulation
+      \item PDR drops to \BroadcastPDR\% --- network congestion and routing load
+      \item Shows scalability limit of a flat MANET without hierarchy
     \end{itemize}
   \end{columns}
 \end{frame}

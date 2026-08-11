@@ -7,6 +7,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck disable=SC1091
+source "$ROOT/scripts/platform.sh"
 NS3_DIR="${NS3_DIR:-$ROOT/ns-3}"
 RESULTS_DIR="${RESULTS_DIR:-$ROOT/results}"
 SIM="${1:-aodv}"
@@ -31,7 +33,7 @@ fi
 BINARY="$(find_binary "$TARGET")"
 if [[ -z "$BINARY" ]]; then
   echo "Building $TARGET..."
-  (cd "$NS3_DIR/build" && cmake --build . -j"$(sysctl -n hw.ncpu 2>/dev/null || echo 4)")
+  (cd "$NS3_DIR/build" && cmake --build . -j"$(parallel_jobs)")
   BINARY="$(find_binary "$TARGET")"
 fi
 
