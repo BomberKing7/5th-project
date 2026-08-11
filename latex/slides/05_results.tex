@@ -4,11 +4,11 @@
 % =============================================================================
 \section{Results}
 
-\begin{frame}{AODV Results}
-  \begin{columns}[T]
-    \column{0.55\textwidth}
-    \includegraphics[width=\linewidth]{01_chart_aodv_comparison.png}
-    \column{0.43\textwidth}
+\begin{frame}[t]{AODV Results}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.56\textwidth}
+    \fitchart{01_chart_aodv_comparison.png}
+    \column{0.42\textwidth}
     \scriptsize
     \textbf{What this chart shows}
     \begin{itemize}
@@ -18,7 +18,7 @@
       \item \textbf{Throughput}: useful data rate (kbps)
       \item Bars: Baseline, +Security, +Blackhole, +IDS
     \end{itemize}
-    \vspace{0.2cm}
+    \vspace{0.15cm}
     \begin{tabular}{@{}lrrr@{}}
       \toprule
       Scenario & PDR & Delay & Thr. \\
@@ -29,16 +29,14 @@
       + IDS & \AODVidsPDR\% & 0.249 & 122.0 \\
       \bottomrule
     \end{tabular}
-    \vspace{0.2cm}
-    \small Baseline PDR \AODVbPDR\% with units near command centre.
   \end{columns}
 \end{frame}
 
-\begin{frame}{OLSR Results}
-  \begin{columns}[T]
-    \column{0.55\textwidth}
-    \includegraphics[width=\linewidth]{02_chart_olsr_comparison.png}
-    \column{0.43\textwidth}
+\begin{frame}[t]{OLSR Results}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.56\textwidth}
+    \fitchart{02_chart_olsr_comparison.png}
+    \column{0.42\textwidth}
     \scriptsize
     \textbf{What this chart shows}
     \begin{itemize}
@@ -47,7 +45,7 @@
       \item Higher throughput than AODV in several cases
       \item Security can \textbf{raise} PDR on OLSR (see green bar)
     \end{itemize}
-    \vspace{0.2cm}
+    \vspace{0.15cm}
     \begin{tabular}{@{}lrrr@{}}
       \toprule
       Scenario & PDR & Delay & Thr. \\
@@ -58,85 +56,102 @@
       + IDS & \OLSRidsPDR\% & 0.261 & 170.0 \\
       \bottomrule
     \end{tabular}
-    \vspace{0.2cm}
-    \small Security improves OLSR PDR from \OLSRbPDR\% to \OLSRsPDR\%.
   \end{columns}
 \end{frame}
 
-\begin{frame}{Blackhole Attack Impact}
-  \includegraphics[width=0.88\linewidth]{04_chart_attack_impact.png}
-  \vspace{0.2cm}
-  \small
-  \textbf{What this chart shows:} PDR (\%) for AODV and OLSR under three conditions ---
-  \textbf{Baseline} (no attack), \textbf{Under Blackhole} (node 50 drops packets), and
-  \textbf{IDS + Security} (attack with detection enabled).
-  Lower bars mean more packets lost. Red annotations show the PDR drop caused by the attack.
-\end{frame}
-
-\begin{frame}{AODV vs OLSR Comparison}
-  \includegraphics[width=0.92\linewidth]{05_chart_routing_comparison.png}
-  \vspace{0.2cm}
-  \small
-  \textbf{What this chart shows:} Side-by-side comparison of \textbf{AODV} (blue) and
-  \textbf{OLSR} (purple) for each scenario type. Each row panel uses the same metric:
-  PDR (\%), average delay (s), and throughput (kbps). Use this slide to argue which
-  protocol performs better under normal, secured, and attacked conditions.
-\end{frame}
-
-\begin{frame}{Security Overhead}
-  \includegraphics[width=0.72\linewidth]{06_chart_security_overhead.png}
-  \vspace{0.2cm}
-  \small
-  \textbf{What this chart shows:} Change in performance when the security layer
-  (AES-128 + HMAC-SHA256, +\SecurityOverhead\ bytes/packet) is enabled vs baseline.
-  Green bars = PDR change (\%); orange bars = delay change (seconds). Values near zero
-  mean low overhead; negative PDR change means security reduced delivery slightly.
-\end{frame}
-
-\begin{frame}{Executive Summary}
-  \includegraphics[width=0.98\linewidth]{07_dashboard_summary.png}
-  \vspace{0.1cm}
+\begin{frame}[t]{Blackhole Attack Impact}
+  \vspace{-0.25cm}
+  \begin{center}
+    \fitfullchart{04_chart_attack_impact.png}
+  \end{center}
+  \vspace{-0.1cm}
   \scriptsize
-  \textbf{What this dashboard contains:}
+  PDR (\%) under baseline, blackhole attack, and security + IDS for AODV and OLSR.
+\end{frame}
+
+\begin{frame}[t]{AODV vs OLSR Comparison}
+  \vspace{-0.25cm}
+  \begin{center}
+    \fitfullchart{05_chart_routing_comparison.png}
+  \end{center}
+  \vspace{-0.1cm}
+  \scriptsize
+  Grouped bars compare AODV (blue) and OLSR (purple) across all scenario types.
+\end{frame}
+
+\begin{frame}[t]{Security Overhead}
+  \vspace{-0.25cm}
+  \begin{center}
+    \fitfullchart{06_chart_security_overhead.png}
+  \end{center}
+  \vspace{-0.1cm}
+  \scriptsize
+  PDR and delay change when AES-128 + HMAC (+48 B/packet) is enabled vs baseline.
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{center}
+    \fitsummarychart{07_dashboard_summary.png}
+  \end{center}
+  \vspace{-0.5cm}
+  \begin{center}
+    \scriptsize\textbf{Executive Summary}
+  \end{center}
+\end{frame}
+
+\begin{frame}[t]{Executive Summary — Key Panels}
+  \scriptsize
   \begin{itemize}
     \item \textbf{Top left}: PDR for six key scenarios (AODV/OLSR baseline, blackhole, IDS)
-    \item \textbf{Top right}: Key numbers --- network size, baseline PDR, attack drop, IDS recovery
+    \item \textbf{Top right}: Key numbers --- network size, baseline PDR, attack drop, IDS change
     \item \textbf{Bottom left}: Delay trend across Base / Sec / BH / IDS for both protocols
     \item \textbf{Bottom centre}: Throughput trend for the same scenario sequence
-    \item \textbf{Bottom right}: Broadcast stress test (100 units) --- PDR, delay, throughput
+    \item \textbf{Bottom right}: Broadcast stress test (100 units)
   \end{itemize}
 \end{frame}
 
-\begin{frame}[fragile]{IDS Detection}
-  \begin{columns}[T]
+\begin{frame}[t]{IDS Detection}
+  \begin{columns}[T,onlytextwidth]
     \column{0.48\textwidth}
-    \begin{block}{Detection rule}
-      \begin{itemize}
-        \item Monitor forward / drop counters per node
-        \item If drop ratio $>$ 80\% $\Rightarrow$ flag as blackhole
-        \item Node 50: 5 forwarded, 45 dropped = \textbf{90\%}
-      \end{itemize}
-    \end{block}
-    \begin{semiverbatim}
-[IDS] Node 50  fwd=5  drop=45
-      <<< BLACKHOLE DETECTED
-    \end{semiverbatim}
+
+    \textcolor{MainBlue}{\rule{\linewidth}{1.2pt}\\[0.15cm]
+    \textbf{Detection rule}}
+    \vspace{0.15cm}
+    \begin{itemize}
+      \item Monitor forward / drop counters per node
+      \item If drop ratio $>$ 80\% $\Rightarrow$ flag as blackhole
+      \item Node 50: 5 forwarded, 45 dropped = \textbf{90\%}
+    \end{itemize}
+
+    \vspace{0.25cm}
+    \textcolor{MainBlue}{\rule{\linewidth}{1.2pt}\\[0.15cm]
+    \textbf{Terminal output}}
+    \vspace{0.1cm}
+
+    {\ttfamily\scriptsize
+      [IDS] Node 50\quad fwd=5\quad drop=45\\[0.1cm]
+      \hspace*{1.5em}\textless\textless\textless\ BLACKHOLE DETECTED
+    \par}
+
     \column{0.48\textwidth}
-    \begin{alertblock}{IDS recovery (OLSR)}
-      \begin{itemize}
-        \item Without IDS: \OLSRbhPDR\% PDR
-        \item With IDS: \OLSRidsPDR\% PDR
-        \item Recovery: \textbf{+\IDSRecoveryOLSR\%}
-      \end{itemize}
-    \end{alertblock}
+
+    \textcolor{MainRed}{\rule{\linewidth}{1.2pt}\\[0.15cm]
+    \textbf{IDS under attack (OLSR)}}
+    \vspace{0.15cm}
+    \begin{itemize}
+      \item Blackhole only: \OLSRbhPDR\% PDR
+      \item Security + blackhole: \OLSRidsPDR\% PDR
+      \item Change: \textbf{+\IDSRecoveryOLSR\%}
+    \end{itemize}
+
   \end{columns}
 \end{frame}
 
-\begin{frame}{Broadcast Stress Test}
-  \begin{columns}[T]
-    \column{0.5\textwidth}
-    \includegraphics[width=\linewidth]{03_chart_broadcast.png}
-    \column{0.46\textwidth}
+\begin{frame}[t]{Broadcast Stress Test}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+    \fitchart{03_chart_broadcast.png}
+    \column{0.44\textwidth}
     \small
     \textbf{What this chart shows}
     \begin{itemize}

@@ -7,22 +7,25 @@
 
 % --- Theme (change theme here if you want) ---
 \usetheme{Madrid}
-\usecolortheme{whale}
 \definecolor{MainRed}{RGB}{192,57,43}
 \definecolor{MainBlue}{RGB}{41,128,185}
 \setbeamercolor{structure}{fg=MainRed}
-\setbeamercolor{frametitle}{bg=MainRed!90!black, fg=white}
+\setbeamercolor{frametitle}{bg=MainRed!85!black, fg=white}
+\setbeamercolor{title}{fg=MainRed}
+\setbeamertemplate{blocks}[rounded][shadow=false]
 
-% Madrid puts name + date in the LEFT SIDEBAR and footer — remove all of that
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{sidebar right}{}
-\setbeamertemplate{sidebar left}{}
-\setbeamertemplate{section in sidebar}{}
-\setbeamertemplate{subsection in sidebar}{}
-\setbeamertemplate{headline}{}
+% More usable slide area for large charts
+\setbeamersize{text margin left=5mm, text margin right=5mm}
+\setbeamerfont{frametitle}{size=\large}
+\setbeamertemplate{frametitle}{
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,sep=0.3cm,center]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}
+}
 \setbeamertemplate{footline}[frame number]{
-  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1.125ex,right]{footline}
-    \usebeamerfont{footline}\insertframenumber{} / \inserttotalframenumber\hspace*{1.5em}
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2ex,dp=0.8ex,right]{footline}
+    \usebeamerfont{footline}\insertframenumber{} / \inserttotalframenumber\hspace*{1em}
   \end{beamercolorbox}
 }
 \makeatletter
@@ -30,6 +33,25 @@
 \setbeamertemplate{date in head/foot}{}
 \setbeamertemplate{title in head/foot}{}
 \makeatother
+
+% Madrid puts name + date in the LEFT SIDEBAR — remove all of that
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{sidebar right}{}
+\setbeamertemplate{sidebar left}{}
+\setbeamertemplate{section in sidebar}{}
+\setbeamertemplate{subsection in sidebar}{}
+\setbeamertemplate{headline}{}
+
+% Fit wide simulation charts inside slide bounds
+\newcommand{\fitchart}[2][]{%
+  \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio,#1]{#2}%
+}
+\newcommand{\fitfullchart}[2][]{%
+  \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio,#1]{#2}%
+}
+\newcommand{\fitsummarychart}[2][]{%
+  \includegraphics[width=\linewidth,height=0.92\textheight,keepaspectratio,#1]{#2}%
+}
 
 % --- Packages ---
 \usepackage[utf8]{inputenc}
