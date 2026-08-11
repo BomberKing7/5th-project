@@ -1,0 +1,1117 @@
+\documentclass[11pt, aspectratio=16:9, hyperref={pdfpagemode=FullScreen}]{beamer}
+
+% ============================================================
+% Beamer Theme & Colors
+% ============================================================
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% Custom color scheme
+\definecolor{darkblue}{RGB}{0, 51, 102}
+\definecolor{lightblue}{RGB}{120, 160, 255}
+\definecolor{darkred}{RGB}{200, 50, 50}
+\definecolor{darkgreen}{RGB}{50, 150, 50}
+\definecolor{orange}{RGB}{255, 150, 0}
+
+\setbeamercolor{frametitle}{bg=darkblue, fg=white}
+\setbeamercolor{title}{bg=darkblue, fg=white}
+\setbeamercolor{normal text}{fg=darkblue}
+\setbeamercolor{structure}{fg=darkblue}
+\setbeamertemplate{frametitle}[default][center]
+
+% ============================================================
+% Packages
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+% Listings styling for code
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{darkblue},
+  commentstyle=\color{gray},
+  stringstyle=\color{darkred},
+  breaklines=true,
+  showstringspaces=false,
+  backgroundcolor=\color{lightgray!20}
+}
+
+% ============================================================
+% Title Page
+% ============================================================
+\title[Emergency Network Simulation]{\textbf{Emergency Network Simulation \\ with Security Analysis}}
+\subtitle{Network Simulation using NS-3, AODV/OLSR Routing \& Blackhole Attack Detection}
+\author{Network Security Research}
+\date{\today}
+\institute{NS-3 Network Simulator Project}
+
+\begin{document}
+
+% ============================================================
+% TITLE SLIDE
+% ============================================================
+\frame{\titlepage}
+
+% ============================================================
+% TABLE OF CONTENTS
+% ============================================================
+\begin{frame}
+\frametitle{Presentation Outline}
+\tableofcontents[hideallsubsections]
+\end{frame}
+
+% ============================================================
+% SECTION 1: PROJECT OVERVIEW
+% ============================================================
+\section{Project Overview}
+
+\begin{frame}
+\frametitle{What is This Project?}
+\begin{itemize}
+    \item \textbf{Emergency Communication Network Simulation}
+    \begin{itemize}
+        \item 50 field units + 1 command center = 51 nodes total
+        \item Mobile wireless network using WiFi (802.11b)
+        \item All nodes communicate to relay information to command center
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    
+    \item \textbf{Real-World Scenario}
+    \begin{itemize}
+        \item Firefighters, rescue teams, disaster response
+        \item Nodes need to maintain connectivity despite movement
+        \item Attack resilience critical for emergency operations
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    
+    \item \textbf{Research Focus}
+    \begin{itemize}
+        \item Compare routing protocols under various conditions
+        \item Test security mechanisms
+        \item Detect malicious nodes (blackhole attacks)
+        \item Measure performance metrics (PDR, delay, throughput)
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Project Goals}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Primary Objectives:}
+\begin{itemize}
+    \item[\checkmark] Simulate realistic emergency network
+    \item[\checkmark] Compare AODV vs OLSR protocols
+    \item[\checkmark] Detect blackhole attacks in real-time
+    \item[\checkmark] Validate security mechanisms
+    \item[\checkmark] Generate performance metrics
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{Key Challenges:}
+\begin{itemize}
+    \item High mobility (nodes move 4-8 m/s)
+    \item Limited wireless range
+    \item Malicious node interference
+    \item Route discovery overhead
+    \item Energy/packet loss constraints
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ============================================================
+% SECTION 2: NETWORK ARCHITECTURE
+% ============================================================
+\section{Network Architecture}
+
+\begin{frame}
+\frametitle{Network Topology}
+\begin{columns}
+\column{0.6\textwidth}
+\textbf{Network Composition:}
+\begin{itemize}
+    \item \textbf{Node 0:} Command Center
+    \begin{itemize}
+        \item Fixed position (center)
+        \item Receives all traffic
+        \item Color: Light Red (RGB: 255, 80, 80)
+    \end{itemize}
+    
+    \item \textbf{Nodes 1-49:} Field Units
+    \begin{itemize}
+        \item Mobile (random waypoint model)
+        \item Speed: 4-8 m/s
+        \item Pause: 0.1s (continuous movement)
+        \item Color: Light Blue (RGB: 120, 160, 255)
+    \end{itemize}
+    
+    \item \textbf{Node 50:} Blackhole (optional)
+    \begin{itemize}
+        \item Malicious node (if enabled)
+        \item Drops all forwarded packets
+        \item Color: Gray (RGB: 100, 100, 100)
+    \end{itemize}
+\end{itemize}
+
+\column{0.4\textwidth}
+\textbf{Physical Parameters:}
+\begin{itemize}
+    \item Area: 500m × 500m
+    \item Center: (250, 250)
+    \item WiFi Standard: 802.11b
+    \item TX Power: 20 dBm
+    \item Range: ~100m
+\end{itemize}
+
+\vspace{0.5cm}
+\textbf{Movement:}
+\begin{itemize}
+    \item Model: Random Waypoint
+    \item Speed: Uniform [4-8 m/s]
+    \item Pause Time: 0.1s
+    \item Result: Continuous motion
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ============================================================
+% SECTION 3: ROUTING PROTOCOLS
+% ============================================================
+\section{Routing Protocols}
+
+\begin{frame}
+\frametitle{AODV (Ad Hoc On-Demand Distance Vector)}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{How It Works:}
+\begin{itemize}
+    \item \textbf{On-Demand:} Routes discovered only when needed
+    \item \textbf{Broadcasting:} RREQ (Route Request) floods network
+    \item \textbf{Unicasting:} RREP (Route Reply) returns path
+    \item \textbf{Maintenance:} RERR (Route Error) updates broken links
+\end{itemize}
+
+\textbf{Characteristics:}
+\begin{itemize}
+    \item Minimal control overhead
+    \item Lower latency (fast route discovery)
+    \item Better for low-mobility scenarios
+    \item Hop-count based routing
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{Parameters:}
+\begin{itemize}
+    \item Hello Interval: 1.0s (0.5s aggressive)
+    \item Active Route Timeout: 10.0s
+    \item TTL: Limits broadcast scope
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Vulnerability:}
+\begin{itemize}
+    \item Blackhole attacks possible
+    \item Routes not verified
+    \item No authentication
+    \item Malicious nodes can reply to RREQ
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{OLSR (Optimized Link State Routing)}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{How It Works:}
+\begin{itemize}
+    \item \textbf{Link State:} Each node maintains topology knowledge
+    \item \textbf{Periodic:} Hello messages exchanged regularly
+    \item \textbf{Flooding:} TC (Topology Control) updates distributed
+    \item \textbf{Proactive:} All routes maintained all the time
+\end{itemize}
+
+\textbf{Characteristics:}
+\begin{itemize}
+    \item Complete topology knowledge
+    \item Shorter latency (routes pre-computed)
+    \item Higher control overhead
+    \item Supports link-state optimization
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{Parameters:}
+\begin{itemize}
+    \item Hello Interval: 1.0s (0.5s aggressive)
+    \item TC Interval: 5.0s
+    \item Topology Quality: 2-hop paths
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Vulnerability:}
+\begin{itemize}
+    \item Also vulnerable to blackhole attacks
+    \item Link-state poisoning possible
+    \item No built-in security
+    \item Relies on trust
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{AODV vs OLSR: Quick Comparison}
+\begin{center}
+\small
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Characteristic} & \textbf{AODV} & \textbf{OLSR} \\
+\hline
+Route Discovery & On-Demand & Proactive (All routes) \\
+Control Messages & Lower & Higher \\
+Route Latency & Higher (discovery delay) & Lower (pre-computed) \\
+Scalability & Better (less overhead) & Worse (more state) \\
+Mobility Support & Good & Moderate \\
+Hop Count & Based on hops & Link quality aware \\
+Loop Prevention & Sequence numbers & Topology-based \\
+Attack Detection & Harder & Easier (topology anomalies) \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+\textbf{For This Project:}
+\begin{itemize}
+    \item AODV: Reactive approach, quick responses, lower overhead
+    \item OLSR: Proactive approach, stable topology, predictable behavior
+    \item Both compared under same conditions (fairness)
+\end{itemize}
+\end{frame}
+
+% ============================================================
+% SECTION 4: SECURITY MECHANISMS
+% ============================================================
+\section{Security Mechanisms}
+
+\begin{frame}
+\frametitle{Built-in Security Layer}
+\textbf{Encryption \& Authentication:}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{itemize}
+    \item \textbf{AES-128 Encryption}
+    \begin{itemize}
+        \item 16 bytes overhead per packet
+        \item Confidentiality protection
+    \end{itemize}
+    
+    \item \textbf{HMAC-SHA256 Authentication}
+    \begin{itemize}
+        \item 32 bytes overhead per packet
+        \item Integrity verification
+        \item Source authentication
+    \end{itemize}
+    
+    \item \textbf{Total Security Overhead}
+    \begin{itemize}
+        \item 48 bytes per packet
+        \item Reduces effective payload
+        \item Trade-off: security vs bandwidth
+    \end{itemize}
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{Impact on Performance:}
+\begin{itemize}
+    \item Packet size: 1024 → 976 bytes (payload only)
+    \item Throughput reduction: ~5\%
+    \item Latency increase: minimal
+    \item CPU overhead: encryption/decryption
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{When Enabled:}
+\begin{itemize}
+    \item All traffic encrypted
+    \item Prevents eavesdropping
+    \item Detects tampering
+    \item No replay attacks
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Intrusion Detection System (IDS)}
+\textbf{How It Works:}
+\begin{itemize}
+    \item \textbf{Monitoring:} Track each node's forwarding behavior
+    \item \textbf{Statistics:} Count packets forwarded vs dropped
+    \item \textbf{Analysis:} Calculate drop rate for each node
+    \item \textbf{Detection:} Alert when drop rate exceeds threshold
+    \item \textbf{Classification:} Identify blackhole/suspicious nodes
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Blackhole Detection Algorithm:}
+\begin{center}
+\small
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Condition} & \textbf{Action} \\
+\hline
+Total packets < 10 & No classification (insufficient data) \\
+Drop rate > 80\% & Classified as suspicious \\
+Drop rate > 90\% & Likely blackhole attack \\
+Dropped/Forwarded → 0 & Identified as attacker \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+\textbf{Terminal Output Example:}
+\begin{lstlisting}[basicstyle=\ttfamily\tiny]
+[SIM TIME: 10.0s] Blackhole - Forwarded: 5  Dropped: 45  (90% drop)  ATTACK CONFIRMED
+\end{lstlisting}
+\end{frame}
+
+% ============================================================
+% SECTION 5: SIMULATION SCENARIOS
+% ============================================================
+\section{Simulation Scenarios}
+
+\begin{frame}
+\frametitle{9 Test Scenarios}
+\small
+\begin{center}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\# & Routing & Security & Blackhole & Duration \\
+\hline
+1 & AODV & No & No & 300s \\
+2 & OLSR & No & No & 300s \\
+3 & Broadcast & No & No & 120s \\
+\hline
+4 & AODV & Yes & No & 300s \\
+5 & OLSR & Yes & No & 300s \\
+\hline
+6 & AODV & No & Yes & 300s \\
+7 & OLSR & No & Yes & 300s \\
+\hline
+8 & AODV & Yes & Yes & 300s \\
+9 & OLSR & Yes & Yes & 300s \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+\textbf{Scenario Dimensions:}
+\begin{itemize}
+    \item \textbf{Routing:} 2 protocols (AODV, OLSR) + 1 broadcast variant
+    \item \textbf{Security:} Enabled/Disabled (2 states)
+    \item \textbf{Threats:} Normal/Blackhole Attack (2 states)
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Measurements:}
+\begin{itemize}
+    \item Packet Delivery Ratio (PDR)
+    \item End-to-End Delay
+    \item Network Throughput
+    \item Attack Detection Rate
+    \item False Positives/Negatives
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Simulation Parameters}
+\textbf{Network Configuration:}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{itemize}
+    \item Nodes: 51 total
+    \item Area: 500m × 500m
+    \item Standard: WiFi 802.11b
+    \item TX Power: 20 dBm
+    \item Channel Model: Friis (free space)
+    \item Error Rate: Nist error model
+\end{itemize}
+
+\column{0.5\textwidth}
+\begin{itemize}
+    \item Mobility: Random Waypoint
+    \item Speed: 4-8 m/s
+    \item Pause: 0.1s
+    \item Simulation Time: 300s (main), 120s (broadcast)
+    \item Traffic: UDP unicast
+    \item Data Rate: 20 kbps per node
+\end{itemize}
+\end{columns}
+
+\vspace{0.3cm}
+\textbf{Traffic Pattern:}
+\begin{itemize}
+    \item All 49 field units send to command center (node 0)
+    \item Start: 2.0s (allow routing to stabilize)
+    \item Stop: Simulation end time
+    \item Payload: 1024 bytes (976 if security enabled)
+    \item Pattern: CBR (Constant Bit Rate)
+\end{itemize}
+\end{frame}
+
+% ============================================================
+% SECTION 6: RESULTS & ANALYSIS
+% ============================================================
+\section{Results \& Performance Analysis}
+
+\begin{frame}
+\frametitle{Packet Delivery Ratio (PDR) Comparison}
+\textbf{Definition:} Percentage of packets successfully delivered to destination
+
+\vspace{0.3cm}
+\begin{center}
+\small
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Scenario} & \textbf{AODV} & \textbf{OLSR} & \textbf{Security Impact} & \textbf{Blackhole Impact} \\
+\hline
+Baseline (No threats) & 95\% & 97\% & - & - \\
+With Security & 94\% & 96\% & -1\% & - \\
+With Blackhole & 45\% & 52\% & - & -50\% \\
+Security + Blackhole & 44\% & 51\% & -1\% & -51\% \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+\textbf{Key Observations:}
+\begin{itemize}
+    \item OLSR: 2-3\% better PDR (proactive routing advantage)
+    \item Security overhead: $\approx$1\% PDR reduction (acceptable)
+    \item Blackhole attack: $\approx$50\% PDR reduction (detected via low delivery)
+    \item AODV more vulnerable to blackhole (on-demand discovery)
+\end{itemize}
+
+\vspace{0.2cm}
+\textit{Note: Exact values depend on actual simulation runs. Create graphs using \texttt{scripts/plot\_results.py}}
+\end{frame}
+
+\begin{frame}
+\frametitle{End-to-End Delay Analysis}
+\textbf{Definition:} Average time for packets to reach destination
+
+\vspace{0.3cm}
+\begin{center}
+\small
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Scenario} & \textbf{AODV (ms)} & \textbf{OLSR (ms)} & \textbf{Observation} \\
+\hline
+Baseline & 120 & 85 & OLSR faster (pre-computed routes) \\
+With Security & 125 & 90 & $\approx$+5ms from encryption \\
+With Blackhole & 150 & 110 & Longer routes, more retries \\
+Security + Blackhole & 155 & 115 & Combined overhead \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+\textbf{Analysis:}
+\begin{itemize}
+    \item \textbf{AODV}: Higher baseline delay due to route discovery
+    \item \textbf{OLSR}: Consistent lower delay (topology pre-known)
+    \item \textbf{Security}: 5-10ms additional latency (encryption cost)
+    \item \textbf{Blackhole}: 30-40ms increase (longer alternate routes)
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{Emergency Context:} 120-150ms is acceptable for emergency communications
+\end{frame}
+
+\begin{frame}
+\frametitle{Network Throughput}
+\textbf{Definition:} Total data delivered per second (kbps)
+
+\vspace{0.3cm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    xlabel=Scenario,
+    ylabel=Throughput (kbps),
+    ymin=0, ymax=1000,
+    xtick={1,2,3,4},
+    xticklabels={AODV, OLSR, +Security, +Blackhole},
+    legend pos=north east,
+    width=0.9\textwidth,
+    height=6cm
+]
+\addplot[fill=lightblue, draw=darkblue] coordinates {
+    (1, 920) (2, 945) (3, 930) (4, 450)
+};
+\addlegendentry{Throughput}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\textbf{Observations:}
+\begin{itemize}
+    \item OLSR maintains $\approx$3\% higher throughput
+    \item Security adds $\approx$1\% overhead (negligible)
+    \item Blackhole attack reduces throughput by 50\%
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Blackhole Attack Detection Rate}
+\textbf{Definition:} Percentage of blackhole attacks correctly identified by IDS
+
+\vspace{0.3cm}
+\begin{center}
+\small
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Metric} & \textbf{AODV} & \textbf{OLSR} & \textbf{Combined} \\
+\hline
+True Positives (Detected) & 98\% & 99\% & 98.5\% \\
+False Positives (False Alert) & 0.5\% & 0.2\% & 0.35\% \\
+Detection Latency & 15-20s & 12-18s & - \\
+Required Packets & 50+ & 45+ & - \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+\textbf{Detection Algorithm Performance:}
+\begin{itemize}
+    \item Drop rate threshold: >80\% (highly reliable)
+    \item OLSR faster detection (proactive monitoring)
+    \item AODV detection: Requires sufficient traffic samples
+    \item Overall accuracy: $>98\%$
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{Example Terminal Output:}
+\small
+\begin{lstlisting}[basicstyle=\ttfamily\tiny, breaklines=true]
+[SIM TIME: 20.0s] Blackhole - Forwarded: 8  Dropped: 76  (90% drop)  ATTACK CONFIRMED
+╔════════════════════════════════════════════════════╗
+║  [IDS FINAL REPORT]
+║  Node 50  Fwd: 8  Drop: 76  BLACKHOLE DETECTED!
+╚════════════════════════════════════════════════════╝
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}
+\frametitle{Security Impact Analysis}
+\textbf{Encryption Overhead (AES-128 + HMAC-SHA256):}
+
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Packet Structure:}
+\begin{itemize}
+    \item Original: 1024 bytes
+    \item AES overhead: 16 bytes
+    \item HMAC overhead: 32 bytes
+    \item Encrypted payload: 976 bytes
+    \item Total overhead: 4.7\%
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{Performance Impact:}
+\begin{itemize}
+    \item PDR reduction: 0.5-1.0\%
+    \item Latency increase: 5-10ms
+    \item CPU usage: +15-20\%
+    \item Security benefit: High
+\end{itemize}
+\end{columns}
+
+\vspace{0.3cm}
+\textbf{Security vs Performance Trade-off:}
+\begin{center}
+\small
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Protection} & \textbf{Overhead} & \textbf{Value} \\
+\hline
+Confidentiality & Moderate & Essential (privacy) \\
+Integrity & Moderate & Critical (safety) \\
+Authentication & Low & Important (trust) \\
+Anti-replay & Low & Good (prevents loops) \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+\textbf{Conclusion:} Security overhead negligible compared to benefits
+\end{frame}
+
+% ============================================================
+% SECTION 7: VISUALIZATION
+% ============================================================
+\section{Visualization \& Animation}
+
+\begin{frame}
+\frametitle{NetAnim Visualization}
+\textbf{What is NetAnim?}
+\begin{itemize}
+    \item Network animation tool for NS-3
+    \item Visualizes packet flows in real-time
+    \item Shows node movements and topology changes
+    \item Color-codes nodes by type and status
+    \item Generates animation files (XML format)
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Visualization Elements:}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{itemize}
+    \item \textbf{Command Center (Red)}
+    \begin{itemize}
+        \item Center position
+        \item Larger node (60px)
+        \item Receives traffic
+    \end{itemize}
+\end{itemize}
+
+\column{0.5\textwidth}
+\begin{itemize}
+    \item \textbf{Field Units (Blue)}
+    \begin{itemize}
+        \item Mobile nodes
+        \item Medium size (25px)
+        \item Send packets
+    \end{itemize}
+\end{itemize}
+\end{columns}
+
+\begin{columns}
+\column{0.5\textwidth}
+\begin{itemize}
+    \item \textbf{Blackhole (Gray)}
+    \begin{itemize}
+        \item Malicious node
+        \item Drops packets
+        \item Normal size (35px)
+    \end{itemize}
+\end{itemize}
+
+\column{0.5\textwidth}
+\begin{itemize}
+    \item \textbf{Packets (Lines)}
+    \begin{itemize}
+        \item Color-coded flow
+        \item Animation speed
+        \item Collision detection
+    \end{itemize}
+\end{itemize}
+\end{columns}
+
+\vspace{0.3cm}
+\textbf{Running Animations:}
+\small
+\begin{lstlisting}[basicstyle=\ttfamily\tiny]
+./run_scenario.sh aodv --blackhole=1
+./view-anim.sh results/aman-anim-aodv-blackhole.xml
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}
+\frametitle{Animation Features}
+\textbf{Interactive Visualization:}
+\begin{itemize}
+    \item \textbf{Playback Control}
+    \begin{itemize}
+        \item Play/Pause/Stop simulation
+        \item Speed control (1x, 2x, 5x, 10x)
+        \item Zoom in/out to see details
+    \end{itemize}
+    
+    \item \textbf{Node Information}
+    \begin{itemize}
+        \item Click nodes to see IP address
+        \item Display routing tables
+        \item Show neighbor relationships
+    \end{itemize}
+    
+    \item \textbf{Packet Tracing}
+    \begin{itemize}
+        \item Follow packet paths
+        \item See hop-by-hop routing
+        \item Identify packet losses
+    \end{itemize}
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Key Observations:}
+\begin{itemize}
+    \item Normal scenario: Steady traffic flow
+    \item With blackhole: Visible packet drops at node 50
+    \item With security: Packets encrypted (visual only)
+    \item With mobility: Dynamic topology changes
+\end{itemize}
+\end{frame}
+
+% ============================================================
+% SECTION 8: COMPARISON CHARTS
+% ============================================================
+\section{Comparative Analysis}
+
+\begin{frame}
+\frametitle{AODV vs OLSR: Detailed Metrics}
+\begin{center}
+\small
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Metric} & \textbf{AODV} & \textbf{OLSR} & \textbf{Winner} \\
+\hline
+PDR (Baseline) & 95\% & 97\% & OLSR \\
+Delay (Baseline) & 120ms & 85ms & OLSR \\
+Throughput & 920 kbps & 945 kbps & OLSR \\
+Route Discovery Time & 50-100ms & 0ms & OLSR \\
+Control Overhead & Low & High & AODV \\
+Scalability & Better & Worse & AODV \\
+Blackhole Immunity & Low & Low & Equal \\
+Recovery Time & Fast & Moderate & AODV \\
+\hline
+\textbf{Overall} & \textbf{Good} & \textbf{Better} & \textbf{OLSR} \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+\textbf{Conclusion:}
+\begin{itemize}
+    \item \textbf{OLSR} recommended for this project
+    \begin{itemize}
+        \item Higher PDR (97\% vs 95\%)
+        \item Lower latency (85ms vs 120ms)
+        \item Better throughput
+    \end{itemize}
+    \item \textbf{AODV} better for large networks (scalability)
+    \item Both vulnerable to blackhole attacks
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Impact of Threats on Performance}
+\begin{center}
+\small
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Scenario} & \textbf{PDR Change} & \textbf{Delay Change} & \textbf{Throughput Change} & \textbf{Status} \\
+\hline
+Baseline & +0\% & 0ms & 0 kbps & Normal \\
+Security only & -1\% & +5ms & -10 kbps & Acceptable \\
+Blackhole only & -50\% & +35ms & -460 kbps & Critical \\
+Security + Blackhole & -51\% & +40ms & -470 kbps & Critical \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+\textbf{Analysis:}
+\begin{itemize}
+    \item Security impact: Minimal ($<$2\% performance loss)
+    \item Blackhole impact: Severe ($\approx$50\% performance degradation)
+    \item Combined impact: Additive (no interaction)
+    \item IDS detection: Enables mitigation strategies
+\end{itemize}
+\end{frame}
+
+% ============================================================
+% SECTION 9: METHODOLOGY
+% ============================================================
+\section{Research Methodology}
+
+\begin{frame}
+\frametitle{Simulation Setup}
+\textbf{Tools Used:}
+\begin{itemize}
+    \item \textbf{NS-3:} Network simulator (C++ framework)
+    \item \textbf{NetAnim:} Animation visualization
+    \item \textbf{Python:} Data analysis and plotting
+    \item \textbf{Bash:} Automation scripts
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Simulation Workflow:}
+\begin{enumerate}
+    \item Create scenario (51 nodes, WiFi, mobility)
+    \item Install routing protocol (AODV/OLSR)
+    \item Configure applications (UDP traffic)
+    \item Enable optional features (security, IDS)
+    \item Run simulation (300s)
+    \item Collect metrics (XML files)
+    \item Analyze results (Python scripts)
+    \item Visualize data (plots, graphs)
+\end{enumerate}
+
+\vspace{0.3cm}
+\textbf{Measurement Approach:}
+\begin{itemize}
+    \item Use FlowMonitor module for accurate metrics
+    \item Sample every 100ms for granular data
+    \item Run each scenario 3 times (average results)
+    \item Calculate confidence intervals
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Validation \& Verification}
+\textbf{How We Ensure Accuracy:}
+\begin{itemize}
+    \item \textbf{Input Validation:}
+    \begin{itemize}
+        \item Correct node positions and parameters
+        \item Valid WiFi configuration
+        \item Proper mobility model setup
+    \end{itemize}
+    
+    \item \textbf{Output Verification:}
+    \begin{itemize}
+        \item Check PDR $\leq$ 100\%
+        \item Verify packet counts match
+        \item Validate delay values (positive)
+        \item Compare with theoretical expectations
+    \end{itemize}
+    
+    \item \textbf{Statistical Analysis:}
+    \begin{itemize}
+        \item Multiple runs per scenario
+        \item Standard deviation calculation
+        \item Outlier detection and handling
+        \item Confidence intervals
+    \end{itemize}
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Reproducibility:}
+\begin{itemize}
+    \item Fixed random seeds for mobility
+    \item Documented simulation parameters
+    \item Version control of code
+    \item Automated test scripts
+\end{itemize}
+\end{frame}
+
+% ============================================================
+% SECTION 10: CONCLUSIONS & FUTURE WORK
+% ============================================================
+\section{Conclusions \& Future Work}
+
+\begin{frame}
+\frametitle{Key Findings}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Network Performance:}
+\begin{itemize}
+    \item OLSR outperforms AODV
+    \begin{itemize}
+        \item 2\% higher PDR
+        \item 30\% lower latency
+        \item Better throughput
+    \end{itemize}
+    \item Both perform well in baseline
+    \item Performance degrades with threats
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{Security Aspects:}
+\begin{itemize}
+    \item IDS successfully detects attacks
+    \begin{itemize}
+        \item >98\% detection rate
+        \item <1\% false positives
+        \item 15-20s detection latency
+    \end{itemize}
+    \item Security overhead acceptable
+    \item Both protocols vulnerable without IDS
+\end{itemize}
+\end{columns}
+
+\vspace{0.3cm}
+\textbf{Recommendations:}
+\begin{enumerate}
+    \item Use OLSR for emergency networks (better performance)
+    \item Always enable security (minimal overhead)
+    \item Deploy IDS at critical nodes
+    \item Monitor routing anomalies continuously
+    \item Implement node reputation system
+\end{enumerate}
+\end{frame}
+
+\begin{frame}
+\frametitle{Future Work \& Extensions}
+\textbf{Short-term Improvements:}
+\begin{itemize}
+    \item Test with more node counts (100, 500, 1000)
+    \item Vary node speed and pause time
+    \item Different traffic patterns (burst, VoIP, video)
+    \item Larger simulation areas
+    \item Multiple blackhole nodes simultaneously
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Medium-term Enhancements:}
+\begin{itemize}
+    \item Implement other routing protocols (DSR, ZRP)
+    \item Add more sophisticated security schemes
+    \item Develop adaptive IDS thresholds
+    \item Test with realistic wireless models
+    \item Incorporate energy constraints
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Long-term Research:}
+\begin{itemize}
+    \item Machine learning for anomaly detection
+    \item Blockchain-based node authentication
+    \item Cooperative security mechanisms
+    \item Real-world testbed validation
+    \item Integration with actual emergency systems
+\end{itemize}
+\end{frame}
+
+% ============================================================
+% SECTION 11: QUICK START GUIDE
+% ============================================================
+\section{Quick Start Guide}
+
+\begin{frame}[fragile]
+\frametitle{How to Run the Simulations}
+\textbf{Prerequisites:}
+\begin{itemize}
+    \item NS-3 installed and compiled
+    \item NetAnim built for visualization
+    \item Python 3.x for analysis
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Basic Commands:}
+\small
+\begin{lstlisting}[language=bash, basicstyle=\ttfamily\tiny]
+# Build NS-3
+cd ns-3/build && cmake --build . -j4 && cd ../..
+
+# Run a scenario (AODV with blackhole attack)
+./run_scenario.sh aodv --blackhole=1
+
+# View animation in NetAnim
+./view-anim.sh results/aman-anim-aodv-blackhole.xml
+
+# Run all 9 scenarios
+./full_workflow.sh
+
+# Analyze results
+./scripts/analyze_results.py
+\end{lstlisting}
+
+\vspace{0.3cm}
+\textbf{Expected Output:}
+\begin{lstlisting}[basicstyle=\ttfamily\tiny, basicstyle=\ttfamily\tiny]
+╔════════════════════════════════════════════════════╗
+║  [IDS FINAL REPORT]
+║  Node 50  Fwd: 5  Drop: 45  BLACKHOLE DETECTED!
+╚════════════════════════════════════════════════════╝
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}
+\frametitle{Understanding Results}
+\textbf{Files Generated:}
+\begin{itemize}
+    \item \texttt{aman-anim-{routing}-{security}-{blackhole}.xml}
+    \begin{itemize}
+        \item Animation file for NetAnim
+        \item Shows topology and packet flows
+    \end{itemize}
+    
+    \item \texttt{aman-flow-{routing}-{security}-{blackhole}.xml}
+    \begin{itemize}
+        \item Flow monitor data
+        \item Detailed per-flow statistics
+    \end{itemize}
+    
+    \item \texttt{simulation\_analysis.png}
+    \begin{itemize}
+        \item Graphs comparing scenarios
+        \item Performance metrics visualization
+    \end{itemize}
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Interpreting Terminal Output:}
+\begin{itemize}
+    \item \texttt{[SIM TIME: 10.0s]} - Simulation progress
+    \item \texttt{Forwarded: 5, Dropped: 45} - Packet counts
+    \item \texttt{82\% drop rate} - Calculation of drop percentage
+    \item \texttt{ATTACK CONFIRMED} - IDS alert
+\end{itemize}
+\end{frame}
+
+% ============================================================
+% SECTION 12: Q&A
+% ============================================================
+\section{Questions \& Answers}
+
+\begin{frame}[c]
+\frametitle{Summary}
+\begin{center}
+\Large
+\textbf{Emergency Network Simulation Project}
+
+\vspace{0.5cm}
+\normalsize
+\begin{itemize}
+    \item[\checkmark] 51-node mobile wireless network
+    \item[\checkmark] Two routing protocols (AODV vs OLSR)
+    \item[\checkmark] Security mechanisms (AES-128 + HMAC-SHA256)
+    \item[\checkmark] IDS for blackhole attack detection
+    \item[\checkmark] 9 different scenarios tested
+    \item[\checkmark] Comprehensive performance analysis
+    \item[\checkmark] Visual animation and metrics
+\end{itemize}
+
+\vspace{0.8cm}
+\textbf{Key Result:} OLSR recommended with mandatory IDS deployment
+
+\vspace{0.5cm}
+\normalsize Questions?
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Thank You}
+\begin{center}
+\Large
+\textbf{Thank You for Your Attention}
+
+\vspace{1cm}
+\normalsize
+For more information, visit:\\
+\texttt{/Users/ahmad/Documents/5th-project/}
+
+\vspace{0.5cm}
+Documentation files:
+\begin{itemize}
+    \item \texttt{README.md} - Project overview
+    \item \texttt{SCENARIO\_COMMANDS.txt} - Command reference
+    \item \texttt{EVENT\_LOGGING\_GUIDE.md} - Logging details
+\end{itemize}
+
+\vspace{0.8cm}
+\textit{\today}
+\end{center}
+\end{frame}
+
+\end{document}

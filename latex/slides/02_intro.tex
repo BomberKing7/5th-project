@@ -1,0 +1,68 @@
+% =============================================================================
+%  SLIDES: Introduction
+%  EDIT bullet text below if needed
+% =============================================================================
+\section{Introduction}
+
+\begin{frame}{Motivation}
+  \begin{itemize}
+    \item Emergency teams (fire, medical, military) need communication \textbf{without fixed infrastructure}.
+    \item Mobile Ad-Hoc Networks (MANETs) deploy quickly in disaster zones.
+    \item Wireless ad-hoc links are \textbf{open and vulnerable} to attacks.
+    \item This project simulates and evaluates \textbf{security + intrusion detection} in NS-3.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Problem Statement}
+  \begin{enumerate}
+    \item Can \NumFieldUnits{} field units reliably send data to a command centre?
+    \item What is the cost of AES-128 + HMAC-SHA256 security (\SecurityOverhead{} bytes/packet)?
+    \item How does a \textbf{blackhole attack} (Node 50) affect the network?
+    \item Can a simple \textbf{IDS} detect malicious nodes?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Project Objectives}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \textbf{Design}
+    \begin{itemize}
+      \item Build \NumNodes{}-node emergency MANET in NS-3
+      \item Compare AODV vs OLSR routing
+      \item Model security overhead + blackhole attack
+      \item Implement IDS (drop ratio $>$ 80\%)
+    \end{itemize}
+    \column{0.48\textwidth}
+    \textbf{Evaluation}
+    \begin{itemize}
+      \item Measure PDR, delay, throughput
+      \item Run 9 simulation scenarios
+      \item Generate charts and NetAnim videos
+      \item Recommend best protocol configuration
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Background: Blackhole Attack}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \begin{itemize}
+      \item Malicious node joins routing (AODV/OLSR)
+      \item Advertises valid routes to command centre
+      \item \textbf{Drops all forwarded packets}
+      \item Honest nodes send traffic through the attacker
+    \end{itemize}
+    \column{0.42\textwidth}
+    \begin{center}
+    \begin{tikzpicture}[scale=0.85, transform shape,
+      arr/.style={->, thick}]
+      \node[circle, draw, fill=green!30, minimum size=1cm] (cc) at (0,0) {CC};
+      \node[circle, draw, fill=blue!25, minimum size=0.8cm] (u) at (-1.5,1.2) {U};
+      \node[circle, draw, fill=red!30, thick, minimum size=0.9cm] (bh) at (0,1.8) {BH};
+      \draw[arr, blue] (u) -- (bh);
+      \draw[arr, dashed] (bh) -- (cc);
+      \node[red, font=\scriptsize] at (0,2.5) {Drops packets};
+    \end{tikzpicture}
+    \end{center}
+  \end{columns}
+\end{frame}

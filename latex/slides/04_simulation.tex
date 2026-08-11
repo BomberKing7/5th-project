@@ -1,0 +1,60 @@
+% =============================================================================
+%  SLIDES: Simulation Setup
+% =============================================================================
+\section{Simulation Setup}
+
+\begin{frame}{NS-3 Parameters}
+  \begin{table}
+    \centering
+    \begin{tabular}{@{}ll@{}}
+      \toprule
+      \textbf{Parameter} & \textbf{Value} \\
+      \midrule
+      Simulator & NS-3.41 \\
+      Duration & \SimDuration{} seconds \\
+      Nodes & \NumNodes{} (1 centre + \NumFieldUnits{} units + 1 attacker) \\
+      Operational zone & \OpZoneSize{}m $\times$ \OpZoneSize{}m around command post \\
+      WiFi & IEEE 802.11b ad-hoc, 20 dBm \\
+      Traffic & UDP, 20 kbps per field unit \\
+      Metrics & PDR, end-to-end delay, throughput \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{frame}
+
+\begin{frame}{Experimental Scenarios (9 Total)}
+  \scriptsize
+  \centering
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}clccc@{}}
+    \toprule
+    \# & Scenario & Routing & Security & Blackhole \\
+    \midrule
+    1 & Baseline & AODV & -- & -- \\
+    2 & Secure & AODV & Yes & -- \\
+    3 & Under attack & AODV & -- & Yes \\
+    4 & Secure + IDS & AODV & Yes & Yes \\
+    5 & Baseline & OLSR & -- & -- \\
+    6 & Secure & OLSR & Yes & -- \\
+    7 & Under attack & OLSR & -- & Yes \\
+    8 & Secure + IDS & OLSR & Yes & Yes \\
+    9 & Broadcast stress (100 units) & AODV & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Performance Metrics}
+  \begin{columns}[T]
+    \column{0.33\textwidth}
+    \textbf{PDR}
+    \[ \text{PDR} = \frac{\text{rx}}{\text{tx}} \times 100\% \]
+    \column{0.33\textwidth}
+    \textbf{Delay}
+    \[ \bar{d} = \frac{\sum \text{delay}}{\text{rx}} \]
+    \column{0.33\textwidth}
+    \textbf{Throughput}
+    \[ \text{Thruput} = \frac{\text{bytes} \times 8}{T} \]
+  \end{columns}
+  \vspace{0.5cm}
+  \small All metrics extracted from NS-3 FlowMonitor XML files using Python scripts.
+\end{frame}

@@ -1,0 +1,66 @@
+# ==========================================
+# NS-3 Build & Compiled Artifacts
+# ==========================================
+ns-3/build/
+**/build/
+cmake-cache/
+CMakeCache.txt
+CMakeFiles/
+build.ninja
+.lock-waf*
+
+# Binary Executables & Shared Libraries
+*.o
+*.so
+*.dylib
+*.a
+*.exe
+*.elf
+
+# ==========================================
+# Simulation Output Files (Token / Memory Heavy)
+# ==========================================
+# PCAP Packet Traces
+*.pcap
+*.pcapng
+
+# Animation & NetAnim Files
+*.xml
+*.mrg
+
+# Raw Simulation Logs, Data, & Plots
+*.tr
+*.dat
+*.out
+*.log
+*.csv
+*.mob
+*.plt
+
+# SQLite Output Databases
+*.db
+*.sqlite
+
+# ==========================================
+# NS-3 External & Downloaded Packages
+# ==========================================
+ns-3/doc/
+ns-3/doc/html/
+ns-3/doc/latex/
+ns-3/build/doc/
+ns-3/utils/
+
+# Optional third-party modules inside NS-3
+ns-3/src/brite/
+ns-3/src/openflow/
+ns-3/src/click/
+
+# ==========================================
+# Version Control & OS System Files
+# ==========================================
+.git/
+.svn/
+.DS_Store
+Thumbs.db
+*.swp
+*~

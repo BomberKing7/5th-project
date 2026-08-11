@@ -1,0 +1,55 @@
+% !TEX program = pdflatex
+% Main defense presentation -- compile this file on Overleaf
+
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\input{config.tex}
+
+% --- Theme (change theme here if you want) ---
+\usetheme{Madrid}
+\usecolortheme{whale}
+\definecolor{MainRed}{RGB}{192,57,43}
+\definecolor{MainBlue}{RGB}{41,128,185}
+\setbeamercolor{structure}{fg=MainRed}
+\setbeamercolor{frametitle}{bg=MainRed!90!black, fg=white}
+
+% Madrid puts name + date in the LEFT SIDEBAR and footer — remove all of that
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{sidebar right}{}
+\setbeamertemplate{sidebar left}{}
+\setbeamertemplate{section in sidebar}{}
+\setbeamertemplate{subsection in sidebar}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}[frame number]{
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1.125ex,right]{footline}
+    \usebeamerfont{footline}\insertframenumber{} / \inserttotalframenumber\hspace*{1.5em}
+  \end{beamercolorbox}
+}
+\makeatletter
+\setbeamertemplate{author in head/foot}{}
+\setbeamertemplate{date in head/foot}{}
+\setbeamertemplate{title in head/foot}{}
+\makeatother
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{tikz}
+\graphicspath{{figures/}}
+
+\title{\ProjectTitle}
+\subtitle{\ProjectSubtitle}
+\author{\StudentName}
+\institute{\DepartmentName\\ \UniversityName\\ Supervisor: \SupervisorName}
+\date{\DefenseDate}
+
+% --- Slide sections (each file = one part of the presentation) ---
+\input{slides/01_title}
+\input{slides/02_intro}
+\input{slides/03_design}
+\input{slides/04_simulation}
+\input{slides/05_results}
+\input{slides/06_conclusion}

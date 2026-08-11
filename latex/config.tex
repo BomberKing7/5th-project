@@ -1,0 +1,44 @@
+% =============================================================================
+%  EDIT THIS FILE ONLY for names, numbers, and university details.
+%  Do not edit slide layout unless you know LaTeX.
+% =============================================================================
+
+% --- Student & university (EDIT) ---
+\newcommand{\StudentName}{Ahmad}
+\newcommand{\SupervisorName}{Dr. [Supervisor Name]}
+\newcommand{\UniversityName}{[Your University Name]}
+\newcommand{\DepartmentName}{Computer Networks / Telecommunications}
+\newcommand{\ProjectTitle}{Secure Emergency Mobile Ad-Hoc Network}
+\newcommand{\ProjectSubtitle}{NS-3 Simulation: AODV/OLSR, Security Layer, and IDS}
+\newcommand{\DefenseDate}{August 2026}
+
+% --- Simulation settings (EDIT if you re-run simulations) ---
+\newcommand{\SimDuration}{120}
+\newcommand{\NumNodes}{51}
+\newcommand{\NumFieldUnits}{49}
+\newcommand{\OpZoneSize}{240}   % metres (operational zone around command centre)
+
+% --- AODV results (EDIT after ./run_scenarios.sh) ---
+\newcommand{\AODVbPDR}{19.98}
+\newcommand{\AODVbDelay}{0.254}
+\newcommand{\AODVbThr}{124.3}
+\newcommand{\AODVsPDR}{19.96}
+\newcommand{\AODVbhPDR}{20.89}
+\newcommand{\AODVidsPDR}{19.57}
+
+% --- OLSR results (EDIT) ---
+\newcommand{\OLSRbPDR}{14.95}
+\newcommand{\OLSRbDelay}{0.259}
+\newcommand{\OLSRbThr}{149.0}
+\newcommand{\OLSRsPDR}{19.22}
+\newcommand{\OLSRbhPDR}{13.79}
+\newcommand{\OLSRidsPDR}{17.06}
+
+% --- Key findings for conclusion slide (EDIT) ---
+\newcommand{\AttackDropAODV}{0.9}    % PDR drop under blackhole (%)
+\newcommand{\IDSRecoveryOLSR}{3.3}   % IDS recovery on OLSR (%)
+\newcommand{\BroadcastPDR}{3.40}
+\newcommand{\SecurityOverhead}{48}   % bytes per packet
+
+% --- Recommendation one-liner (EDIT) ---
+\newcommand{\Recommendation}{OLSR with Security + IDS offers the best attack resilience in our tests.}

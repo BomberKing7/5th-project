@@ -1,0 +1,36 @@
+% =============================================================================
+%  SLIDES: Conclusion
+%  EDIT conclusion bullets in config.tex or below
+% =============================================================================
+\section{Conclusion}
+
+\begin{frame}{Conclusions}
+  \begin{enumerate}
+    \item Built and tested a \NumNodes{}-node emergency MANET in NS-3 with a realistic \OpZoneSize{}m operational zone.
+    \item AODV baseline achieves \AODVbPDR\% PDR; OLSR benefits most from security (\OLSRbPDR\% $\rightarrow$ \OLSRsPDR\%).
+    \item Blackhole attack detected by IDS (Node 50, 90\% drop rate).
+    \item IDS recovery on OLSR: \textbf{+\IDSRecoveryOLSR\%} PDR under attack.
+    \item \Recommendation
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Future Work}
+  \begin{itemize}
+    \item Implement real AES/HMAC in the application layer
+    \item Test grayhole, wormhole, and Sybil attacks
+    \item Hardware testbed with Raspberry Pi nodes
+    \item Machine-learning based IDS
+    \item Hybrid MANET + LTE backhaul to command centre
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[plain,c]
+  \begin{center}
+    {\Huge\bfseries Thank You}\\[1cm]
+    {\Large Questions \& Discussion}\\[1.2cm]
+    {\large \StudentName}\\[0.3cm]
+    {\small \UniversityName \textbar{} \DefenseDate}
+  \end{center}
+\end{frame}
+
+\end{document}

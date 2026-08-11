@@ -1,0 +1,623 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% !TEX program = pdflatex
+% Compile on Overleaf with pdfLaTeX (default compiler)
+
+% ============================================================
+%  Emergency Security MANET --- Final Year Presentation
+% ============================================================
+
+\usetheme{Madrid}
+\usecolortheme{whale}
+\useinnertheme{circles}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+
+% --- Brand colours ---
+\definecolor{EmergencyRed}{RGB}{192,57,43}
+\definecolor{CommandGreen}{RGB}{39,174,96}
+\definecolor{FieldBlue}{RGB}{41,128,185}
+\definecolor{AttackBlack}{RGB}{44,62,80}
+\definecolor{SlideBg}{RGB}{248,249,250}
+\definecolor{AccentGold}{RGB}{243,156,18}
+
+\setbeamercolor{structure}{fg=EmergencyRed}
+\setbeamercolor{frametitle}{bg=EmergencyRed!90!black, fg=white}
+\setbeamercolor{title}{fg=white, bg=EmergencyRed!85!black}
+\setbeamercolor{block title}{bg=FieldBlue!85!black, fg=white}
+\setbeamercolor{block body}{bg=FieldBlue!5, fg=black}
+\setbeamercolor{alerted text}{fg=EmergencyRed}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{sidebar right}{}
+\setbeamertemplate{sidebar left}{}
+\setbeamertemplate{section in sidebar}{}
+\setbeamertemplate{subsection in sidebar}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}[frame number]{
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1.125ex,right]{footline}
+    \usebeamerfont{footline}\insertframenumber{} / \inserttotalframenumber\hspace*{1.5em}
+  \end{beamercolorbox}
+}
+\makeatletter
+\setbeamertemplate{author in head/foot}{}
+\setbeamertemplate{date in head/foot}{}
+\setbeamertemplate{title in head/foot}{}
+\makeatother
+
+\graphicspath{{figures/}}
+
+% --- Metadata (EDIT THESE) ---
+\title{Secure Emergency Mobile Ad-Hoc Network}
+\subtitle{Simulation \& Evaluation using NS-3\\[0.4em]
+  {\normalsize Aman Emergency Security Network --- AODV/OLSR with Security \& Intrusion Detection}}
+\author{Ahmad}  % <-- your name
+\institute{Final Year Project \textbar{} Computer Networks / Telecommunications}
+\date{August 2026}
+
+\newcommand{\cmark}{\textcolor{CommandGreen}{\checkmark}}
+\newcommand{\xmark}{\textcolor{EmergencyRed}{\textbf{\texttimes}}}
+
+% ============================================================
+\begin{document}
+
+% ------------------------------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+  \vspace{-1.2cm}
+  \begin{center}
+    \small\textit{NS-3 Discrete-Event Simulator \textbar{} WiFi 802.11b MANET \textbar{} FlowMonitor Analysis}
+  \end{center}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Outline}
+  \tableofcontents
+\end{frame}
+
+% ============================================================
+\section{Introduction}
+
+\begin{frame}{Motivation}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \begin{block}{Real-world context}
+      \begin{itemize}
+        \item Natural disasters, search-and-rescue, and military operations require \textbf{rapid deployment} of communication without fixed infrastructure.
+        \item Field units (medics, firefighters, soldiers) must relay \textbf{situational data} to a central command post in real time.
+        \item Standard cellular networks may be \textbf{unavailable or destroyed}.
+      \end{itemize}
+    \end{block}
+    \column{0.42\textwidth}
+    \begin{alertblock}{Core challenge}
+      Mobile Ad-Hoc Networks (MANETs) are flexible but \textbf{inherently vulnerable}:
+      \begin{itemize}
+        \item No central authority
+        \item Open wireless medium
+        \item Nodes may be compromised
+      \end{itemize}
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Problem Statement}
+  \begin{enumerate}
+    \item \textbf{Connectivity:} How do 49 mobile field units reliably deliver UDP traffic to a command centre over a 1\,km\textsuperscript{2} disaster zone?
+    \item \textbf{Security cost:} Encrypting packets (AES-128 + HMAC-SHA256) adds \textbf{48 bytes overhead} per packet --- what is the performance penalty?
+    \item \textbf{Active attacks:} A \textbf{blackhole node} advertises valid routes but silently drops forwarded packets --- how much damage does it cause?
+    \item \textbf{Detection:} Can a lightweight \textbf{Intrusion Detection System (IDS)} identify malicious forwarding behaviour without heavy cryptography?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Project Objectives}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{Primary objectives}
+      \begin{enumerate}
+        \item Design and implement an NS-3 emergency MANET scenario (51 nodes).
+        \item Model a security layer with realistic cryptographic overhead.
+        \item Simulate a blackhole routing attack on node~50.
+        \item Implement IDS based on forward/drop ratio analysis.
+      \end{enumerate}
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Evaluation objectives}
+      \begin{enumerate}
+        \setcounter{enumi}{4}
+        \item Compare \textbf{AODV} vs \textbf{OLSR} under identical conditions.
+        \item Measure PDR, end-to-end delay, and throughput across 9 scenarios.
+        \item Stress-test with a 100-unit broadcast simulation.
+        \item Produce visual animations (NetAnim) for demonstration.
+      \end{enumerate}
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Background}
+
+\begin{frame}{MANET \& Ad-Hoc WiFi}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Mobile Ad-Hoc Network (MANET)}
+    \begin{itemize}
+      \item Self-organising, infrastructure-less network
+      \item Each node acts as \textbf{router} and \textbf{host}
+      \item Topology changes as nodes move (Random Waypoint model)
+      \item IEEE 802.11b ad-hoc mode in our simulation
+    \end{itemize}
+    \column{0.48\textwidth}
+    \begin{block}{Key routing protocols evaluated}
+      \textbf{AODV} (Ad-hoc On-Demand Distance Vector)
+      \begin{itemize}
+        \item Route discovery on demand
+        \item Low control overhead in sparse traffic
+      \end{itemize}
+      \textbf{OLSR} (Optimized Link State Routing)
+      \begin{itemize}
+        \item Proactive link-state with MPR optimisation
+        \item Lower route discovery latency
+      \end{itemize}
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Blackhole Attack}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \begin{alertblock}{Attack mechanism}
+      \begin{itemize}
+        \item Malicious node participates in routing (AODV RREP / OLSR TC)
+        \item Advertises itself as a valid next-hop
+        \item \textbf{Drops all data packets} instead of forwarding
+        \item Neighbouring nodes route traffic \textit{through} the attacker
+      \end{itemize}
+    \end{alertblock}
+    \vspace{0.3cm}
+    \textbf{Impact:} Reduced PDR, increased delay, potential total communication blackout for affected flows.
+    \column{0.45\textwidth}
+    \begin{center}
+    \begin{tikzpicture}[
+      node/.style={circle, draw, minimum size=0.9cm, font=\scriptsize},
+      good/.style={node, fill=FieldBlue!25},
+      bad/.style={node, fill=EmergencyRed!30, draw=EmergencyRed, thick},
+      cmd/.style={node, fill=CommandGreen!30, draw=CommandGreen, thick},
+      arr/.style={->, >=stealth, thick}
+    ]
+      \node[cmd] (cc) at (0,0) {CC};
+      \node[good] (u1) at (-2,1.5) {U1};
+      \node[good] (u2) at (2,1.5) {U2};
+      \node[bad]  (bh) at (0,2.8) {BH};
+      \draw[arr, FieldBlue] (u1) -- (bh);
+      \draw[arr, FieldBlue] (u2) -- (bh);
+      \draw[arr, FieldBlue, dashed] (bh) -- (cc);
+      \node[EmergencyRed, font=\scriptsize\bfseries] at (0,3.6) {Drops packets};
+      \draw[arr, EmergencyRed, thick] (bh.south) ++(0,-0.1) -- ++(0,-0.6) node[midway, right, font=\tiny] {DROP};
+    \end{tikzpicture}
+    \end{center}
+    \small BH = Blackhole (Node 50), CC = Command Centre (Node 0)
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{System Design}
+
+\begin{frame}{Network Topology}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{center}
+    \begin{tikzpicture}[scale=0.72, transform shape]
+      \draw[gray!40, dashed] (0,0) rectangle (8,8);
+      \node[font=\tiny, gray] at (4,-0.4) {1000 m $\times$ 1000 m};
+      \node[circle, fill=CommandGreen, minimum size=14pt, label=above:{\scriptsize Node 0}] at (4,4) {};
+      \node[font=\scriptsize\bfseries, CommandGreen] at (4,4.55) {Command Centre};
+      \foreach \x/\y in {1/1,2/6,6/1,7/6,1.5/4,6.5/4,3/7,5/2,2/3,7/5,3/1.5,5/7} {
+        \node[circle, fill=FieldBlue!60, minimum size=6pt] at (\x,\y) {};
+      }
+      \node[circle, fill=AttackBlack, minimum size=10pt, label=below:{\scriptsize Node 50}] at (4,3.2) {};
+      \node[font=\scriptsize\bfseries, EmergencyRed] at (4,2.5) {Blackhole};
+      \node[font=\scriptsize, FieldBlue] at (4,7.5) {49 Mobile Field Units};
+    \end{tikzpicture}
+    \end{center}
+    \column{0.5\textwidth}
+    \begin{block}{Node roles}
+      \begin{tabular}{@{}cll@{}}
+        \toprule
+        \textbf{ID} & \textbf{Role} & \textbf{Mobility} \\
+        \midrule
+        0 & Command Centre & Fixed (500, 500) \\
+        1--49 & Field Units & Random Waypoint \\
+        50 & Blackhole (optional) & Fixed (500, 400) \\
+        \bottomrule
+      \end{tabular}
+    \end{block}
+    \vspace{0.2cm}
+    \small
+    \begin{itemize}
+      \item Speed: 1--5 m/s, pause: 2 s
+      \item All units send UDP to Node 0 @ 20 kbps
+      \item Packet size: 1024 B (976 B with security)
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Proposed Architecture}
+  \begin{center}
+  \begin{tikzpicture}[
+    box/.style={rectangle, draw, rounded corners, minimum width=2.6cm, minimum height=0.85cm, align=center, font=\scriptsize},
+    arr/.style={->, >=stealth, thick}
+  ]
+    \node[box, fill=FieldBlue!15] (app) at (0,0) {Application Layer\\UDP OnOff / PacketSink};
+    \node[box, fill=EmergencyRed!12] (sec) at (0,-1.3) {Security Layer\\AES-128 + HMAC-SHA256};
+    \node[box, fill=AccentGold!15] (ids) at (3.2,-1.3) {IDS Module\\Forward/Drop Monitor};
+    \node[box, fill=FieldBlue!15] (route) at (0,-2.6) {Routing Layer\\AODV / OLSR};
+    \node[box, fill=gray!12] (mac) at (0,-3.9) {WiFi 802.11b\\Ad-Hoc MAC/PHY};
+    \node[box, fill=CommandGreen!15] (mob) at (3.2,-3.9) {Mobility\\Random Waypoint};
+    \draw[arr] (app) -- (sec);
+    \draw[arr] (sec) -- (route);
+    \draw[arr] (route) -- (mac);
+    \draw[arr, dashed, EmergencyRed] (ids) -- (route);
+    \draw[arr, dashed] (mob) -- (mac);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{0.3cm}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \textbf{Security overhead per packet:}
+    \begin{itemize}
+      \item AES-128 IV/padding: 16 bytes
+      \item HMAC-SHA256 digest: 32 bytes
+      \item \textbf{Total: 48 bytes} (4.7\% of 1024 B)
+    \end{itemize}
+    \column{0.48\textwidth}
+    \textbf{IDS detection rule:}
+    \begin{itemize}
+      \item Monitor per-node forward \& drop counters
+      \item Flag if drop ratio $> 80\%$ (min.\ 10 events)
+      \item Node 50 flagged as \texttt{BLACKHOLE DETECTED}
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Simulation Setup}
+
+\begin{frame}{NS-3 Simulation Parameters}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \begin{table}
+      \centering
+      \scriptsize
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{Parameter} & \textbf{Value} \\
+        \midrule
+        Simulator & NS-3.41 (C++) \\
+        Simulation time & 300 s (main), 120 s (broadcast) \\
+        WiFi standard & IEEE 802.11b \\
+        TX power & 20 dBm \\
+        Area & 1000 $\times$ 1000 m \\
+        Addressing & 10.1.1.0 /24 \\
+        Transport & UDP, port 5000 \\
+        Data rate & 20 kbps per field unit \\
+        Metrics tool & FlowMonitor + NetAnim \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+    \column{0.46\textwidth}
+    \begin{block}{Tools \& pipeline}
+      \begin{enumerate}
+        \item \texttt{aman-emergency-network.cc}
+        \item FlowMonitor XML export
+        \item Python analysis \& Matplotlib charts
+        \item NetAnim $\rightarrow$ GIF video export
+      \end{enumerate}
+    \end{block}
+    \vspace{0.2cm}
+    \small\textit{Reproducible via \texttt{./prepare\_presentation.sh}}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Experimental Scenarios (9 Total)}
+  \centering
+  \scriptsize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}clcccc@{}}
+    \toprule
+    \textbf{\#} & \textbf{Scenario} & \textbf{Routing} & \textbf{Security} & \textbf{Blackhole} & \textbf{Output file} \\
+    \midrule
+    1 & Baseline & AODV & \xmark & \xmark & \texttt{aman-flow-aodv.xml} \\
+    2 & Secure comms & AODV & \cmark & \xmark & \texttt{aman-flow-aodv-secure.xml} \\
+    3 & Under attack & AODV & \xmark & \cmark & \texttt{aman-flow-aodv-blackhole.xml} \\
+    4 & Secure + IDS & AODV & \cmark & \cmark & \texttt{aman-flow-aodv-secure-blackhole.xml} \\
+    5 & Baseline & OLSR & \xmark & \xmark & \texttt{aman-flow-olsr.xml} \\
+    6 & Secure comms & OLSR & \cmark & \xmark & \texttt{aman-flow-olsr-secure.xml} \\
+    7 & Under attack & OLSR & \xmark & \cmark & \texttt{aman-flow-olsr-blackhole.xml} \\
+    8 & Secure + IDS & OLSR & \cmark & \cmark & \texttt{aman-flow-olsr-secure-blackhole.xml} \\
+    9 & Broadcast stress & AODV & \xmark & \xmark & \texttt{aman-flow-broadcast.xml} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.4cm}
+
+  \small Scenario 9 scales to \textbf{100 field units} with higher mobility (2--8 m/s) to model mass emergency reporting.
+\end{frame}
+
+\begin{frame}{Performance Metrics}
+  \begin{columns}[T]
+    \column{0.33\textwidth}
+    \begin{block}{Packet Delivery Ratio (PDR)}
+      \[
+        \text{PDR} = \frac{\sum \text{rxPackets}}{\sum \text{txPackets}} \times 100\%
+      \]
+      Primary reliability metric.
+    \end{block}
+    \column{0.33\textwidth}
+    \begin{block}{Average End-to-End Delay}
+      \[
+        \bar{d} = \frac{\sum \text{delaySum}}{\text{rxPackets}}
+      \]
+      Measured in seconds via FlowMonitor.
+    \end{block}
+    \column{0.33\textwidth}
+    \begin{block}{Throughput}
+      \[
+        \text{Thruput} = \frac{\sum \text{rxBytes} \times 8}{T_{\text{sim}}}
+      \]
+      Expressed in kbps over simulation window.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Results}
+
+\begin{frame}{AODV --- Performance Comparison}
+  \begin{columns}[T]
+    \column{0.58\textwidth}
+    \includegraphics[width=\linewidth]{01_chart_aodv_comparison.png}
+    \column{0.4\textwidth}
+    \scriptsize
+    \begin{table}
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Scenario & PDR & Delay & Thr. \\
+        & (\%) & (s) & (kbps) \\
+        \midrule
+        Baseline & 14.22 & 0.571 & 6.30 \\
+        + Security & 13.31 & 0.620 & 8.09 \\
+        + Blackhole & 13.38 & 0.659 & 5.94 \\
+        + Sec + IDS & 11.63 & 0.711 & 6.76 \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+    \vspace{0.2cm}
+    \begin{alertblock}{Observation}
+      High mobility + 49 concurrent senders limit PDR. Security adds $\sim$9\% PDR cost and $\sim$8.7\% delay increase.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{OLSR --- Performance Comparison}
+  \begin{columns}[T]
+    \column{0.58\textwidth}
+    \includegraphics[width=\linewidth]{02_chart_olsr_comparison.png}
+    \column{0.4\textwidth}
+    \scriptsize
+    \begin{table}
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Scenario & PDR & Delay & Thr. \\
+        & (\%) & (s) & (kbps) \\
+        \midrule
+        Baseline & 12.16 & 0.075 & 28.05 \\
+        + Security & 18.86 & 0.134 & 11.38 \\
+        + Blackhole & 11.44 & 0.083 & 6.76 \\
+        + Sec + IDS & 19.30 & 0.131 & 11.65 \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+    \vspace{0.2cm}
+    \begin{block}{Observation}
+      OLSR achieves \textbf{7$\times$ lower delay} than AODV in baseline. With security enabled, OLSR PDR \textit{increases} to 18.86\% --- proactive routing handles overhead better.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Emergency Broadcast Stress Test}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \includegraphics[width=\linewidth]{03_chart_broadcast.png}
+    \column{0.42\textwidth}
+    \begin{block}{Scenario 9 --- Mass reporting}
+      \begin{itemize}
+        \item \textbf{100 field units} (double main scenario)
+        \item Higher speed: 2--8 m/s
+        \item 32 kbps per unit
+        \item Simulation: 120 seconds
+      \end{itemize}
+    \end{block}
+    \vspace{0.2cm}
+    \begin{alertblock}{Result}
+      PDR drops to \textbf{8.20\%} --- network saturates under concurrent emergency traffic. Demonstrates scalability limits of flat MANET architecture.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Security Overhead Analysis}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \textbf{AODV --- cost of enabling security:}
+    \begin{table}
+      \scriptsize
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Metric & Change & Direction \\
+        \midrule
+        PDR & $-$0.91\% & Worse \\
+        Delay & $+$0.049 s & Worse \\
+        Throughput & $+$1.79 kbps & Mixed \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+    \column{0.48\textwidth}
+    \textbf{OLSR --- cost of enabling security:}
+    \begin{table}
+      \scriptsize
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Metric & Change & Direction \\
+        \midrule
+        PDR & $+$6.70\% & Better \\
+        Delay & $+$0.059 s & Worse \\
+        Throughput & $-$16.67 kbps & Worse \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+  \end{columns}
+  \vspace{0.4cm}
+  \begin{center}
+    \small 48-byte security overhead reduces effective payload (1024 $\rightarrow$ 976 bytes). Trade-off: \textbf{integrity \& confidentiality vs.\ bandwidth efficiency}.
+  \end{center}
+\end{frame}
+
+\begin{frame}{IDS --- Blackhole Detection}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \begin{block}{Detection logic}
+      \begin{verbatim}
+[IDS] ==============================
+  Node 50  fwd=5  drop=45
+           <<< BLACKHOLE DETECTED
+[IDS] ==============================
+      \end{verbatim}
+    \end{block}
+    \small Drop ratio = 45/50 = \textbf{90\%} $>$ 80\% threshold $\Rightarrow$ flagged.
+    \column{0.46\textwidth}
+    \begin{alertblock}{IDS effectiveness (OLSR)}
+      \begin{itemize}
+        \item PDR without IDS: 11.44\%
+        \item PDR with IDS active: 19.30\%
+        \item Recovery: \textbf{+7.86\%}
+      \end{itemize}
+    \end{alertblock}
+    \vspace{0.2cm}
+    \begin{block}{IDS effectiveness (AODV)}
+      PDR change: $-$1.76\% --- limited recovery in highly mobile AODV scenario; IDS identifies attacker but route repair is slower.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{AODV vs OLSR --- Summary}
+  \centering
+  \scriptsize
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    \textbf{Criterion} & \textbf{AODV} & \textbf{OLSR} \\
+    \midrule
+    Baseline PDR & 14.22\% & 12.16\% \\
+    Baseline delay & 0.571 s & \textbf{0.075 s} \\
+    Baseline throughput & 6.30 kbps & \textbf{28.05 kbps} \\
+    Best PDR (with security) & 13.31\% & \textbf{19.30\%} \\
+    IDS recovery under attack & $-$1.76\% & \textbf{+7.86\%} \\
+    Control overhead & Lower (on-demand) & Higher (proactive) \\
+    Suitability & Sparse / low mobility & Dense / moderate mobility \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.5cm}
+
+  \begin{block}{Recommendation}
+    For emergency MANETs with continuous reporting, \textbf{OLSR with security + IDS} offers the best combined reliability and attack resilience in our evaluation.
+  \end{block}
+\end{frame}
+
+% ============================================================
+\section{Demonstration}
+
+\begin{frame}{Visual Simulation (NetAnim)}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \includegraphics[width=\linewidth]{01_chart_aodv_comparison.png}\\[-0.2cm]
+    {\tiny\textit{Chart results --- animated GIFs generated from NetAnim XML traces}}
+    \column{0.42\textwidth}
+    \textbf{Network animation shows:}
+    \begin{itemize}
+      \item \textcolor{CommandGreen}{\textbf{Green}} --- Command Centre (Node 0)
+      \item \textcolor{FieldBlue}{\textbf{Blue}} --- Mobile field units
+      \item \textcolor{AttackBlack}{\textbf{Black}} --- Blackhole node
+      \item \textcolor{AccentGold}{\textbf{Orange lines}} --- Live packet transfers
+    \end{itemize}
+    \vspace{0.3cm}
+    \small Generated files:
+    \begin{itemize}
+      \item \texttt{network\_animation\_01\_baseline.gif}
+      \item \texttt{network\_animation\_02\_blackhole.gif}
+      \item \texttt{network\_animation\_03\_ids\_active.gif}
+    \end{itemize}
+    \vspace{0.2cm}
+    \small Open in NetAnim: \texttt{./netanim/NetAnim results/aman-anim-aodv.xml}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Conclusion}
+
+\begin{frame}{Conclusions}
+  \begin{enumerate}
+    \item Successfully designed and simulated a \textbf{51-node emergency MANET} in NS-3 with realistic mobility and traffic patterns.
+    \item Quantified the \textbf{48-byte security overhead} (AES-128 + HMAC-SHA256) across 8 routing/security scenarios.
+    \item Demonstrated \textbf{blackhole attack impact} and implemented a lightweight \textbf{IDS} achieving 90\% drop-ratio detection on Node 50.
+    \item \textbf{OLSR outperforms AODV} in delay (7$\times$) and shows stronger IDS recovery (+7.86\% PDR) under attack.
+    \item Broadcast stress test (100 nodes) reveals \textbf{scalability limits} --- PDR falls to 8.2\% under mass concurrent reporting.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Future Work}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{Technical extensions}
+      \begin{itemize}
+        \item Implement real AES/HMAC in NS-3 application layer
+        \item Add grayhole, wormhole, and Sybil attacks
+        \item Integrate trust-based routing (DTN, BATMAN)
+        \item Cross-layer optimisation with QoS priorities
+      \end{itemize}
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Deployment \& research}
+      \begin{itemize}
+        \item Hardware testbed with Raspberry Pi / ESP32 nodes
+        \item Machine-learning IDS (anomaly detection)
+        \item Hybrid MANET + LTE backhaul for command centre
+        \item Energy-aware routing for battery-powered units
+      \end{itemize}
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain,c]
+  \begin{center}
+    {\Huge\bfseries\color{EmergencyRed} Thank You}\\[0.8cm]
+    {\Large Questions \& Discussion}\\[1.2cm]
+    {\large Ahmad}\\[0.3cm]
+    {\normalsize Final Year Project --- Secure Emergency MANET}\\[0.8cm]
+    \small
+    GitHub / Project: \texttt{5th-project} \textbar{}
+    NS-3.41 \textbar{} \texttt{./prepare\_presentation.sh}
+  \end{center}
+\end{frame}
+
+\end{document}

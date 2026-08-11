@@ -1,0 +1,50 @@
+# --- Simulation outputs (regenerate with ./run_scenarios.sh) ---
+results/
+!results/.gitkeep
+*.xml
+*.gif
+
+# --- Generated charts (copied to latex/figures/ by run_scenarios.sh) ---
+latex/figures/*.png
+!latex/figures/.gitkeep
+
+# --- NS-3 and NetAnim (install with ./setup_ns3.sh and ./setup_netanim.sh) ---
+ns-3/
+netanim/
+
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# --- Matplotlib cache ---
+.matplotlib/
+
+# --- Generated presentation bundle ---
+presentation/
+
+# --- Archives and large exports ---
+*.zip
+*.tar.gz
+*.tgz
+
+# --- macOS / editor ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+*.swp
+*~
+.idea/
+.vscode/
+*.code-workspace
+
+# --- Recovery / scratch dumps ---
+New Text Document*.txt

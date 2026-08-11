@@ -1,0 +1,64 @@
+% =============================================================================
+%  SLIDES: System Design
+% =============================================================================
+\section{System Design}
+
+\begin{frame}{Network Topology}
+  \begin{columns}[T]
+    \column{0.45\textwidth}
+    \begin{center}
+    \begin{tikzpicture}[scale=0.7, transform shape]
+      \draw[gray!50, dashed, thick] (3,3) circle (1.2);
+      \node[font=\tiny, gray] at (3,1.5) {Op. zone: \OpZoneSize{}m radius};
+      \node[circle, fill=green!70, minimum size=12pt] at (3,3) {};
+      \node[font=\scriptsize, above] at (3,3.35) {Command (0)};
+      \foreach \a in {30,80,130,200,250,310,340,20,160,220} {
+        \node[circle, fill=blue!50, minimum size=5pt] at (\a:1.0+3,3) {};
+      }
+      \node[circle, fill=black, minimum size=8pt] at (3,2.2) {};
+      \node[font=\tiny, below] at (3,1.95) {Blackhole (50)};
+    \end{tikzpicture}
+    \end{center}
+    \column{0.52\textwidth}
+    \begin{table}
+      \scriptsize
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{Node} & \textbf{Role} \\
+        \midrule
+        0 & Command centre (fixed) \\
+        1--49 & Mobile field units \\
+        50 & Blackhole (optional) \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+    \vspace{0.2cm}
+    \small
+    \begin{itemize}
+      \item WiFi 802.11b ad-hoc
+      \item Units move inside \OpZoneSize{}m $\times$ \OpZoneSize{}m zone
+      \item Speed: 0.5--2.0 m/s
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Proposed Architecture}
+  \begin{center}
+  \begin{tikzpicture}[
+    box/.style={rectangle, draw, rounded corners, minimum width=2.4cm,
+                minimum height=0.75cm, align=center, font=\scriptsize}]
+    \node[box, fill=blue!10] (app) at (0,0) {UDP Applications};
+    \node[box, fill=red!10] (sec) at (0,-1.1) {Security\\AES + HMAC};
+    \node[box, fill=orange!10] (ids) at (2.8,-1.1) {IDS Monitor};
+    \node[box, fill=blue!10] (rt) at (0,-2.2) {AODV / OLSR};
+    \node[box, fill=gray!10] (wifi) at (0,-3.3) {WiFi 802.11b};
+    \draw[->, thick] (app) -- (sec) -- (rt) -- (wifi);
+    \draw[->, dashed, red] (ids) -- (rt);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item Security adds \SecurityOverhead{} bytes overhead per packet (1024 $\rightarrow$ 976 B payload)
+    \item IDS flags nodes with $>$ 80\% packet drop ratio
+  \end{itemize}
+\end{frame}

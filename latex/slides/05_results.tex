@@ -1,0 +1,104 @@
+% =============================================================================
+%  SLIDES: Results
+%  Numbers come from config.tex -- update there after new simulations
+% =============================================================================
+\section{Results}
+
+\begin{frame}{AODV Results}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \includegraphics[width=\linewidth]{01_chart_aodv_comparison.png}
+    \column{0.43\textwidth}
+    \scriptsize
+    \begin{tabular}{@{}lrrr@{}}
+      \toprule
+      Scenario & PDR & Delay & Thr. \\
+      \midrule
+      Baseline & \AODVbPDR\% & \AODVbDelay & \AODVbThr \\
+      + Security & \AODVsPDR\% & 0.261 & 118.2 \\
+      + Blackhole & \AODVbhPDR\% & 0.256 & 112.2 \\
+      + IDS & \AODVidsPDR\% & 0.249 & 122.0 \\
+      \bottomrule
+    \end{tabular}
+    \vspace{0.3cm}
+    \small Baseline PDR \AODVbPDR\% with units near command centre.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{OLSR Results}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \includegraphics[width=\linewidth]{02_chart_olsr_comparison.png}
+    \column{0.43\textwidth}
+    \scriptsize
+    \begin{tabular}{@{}lrrr@{}}
+      \toprule
+      Scenario & PDR & Delay & Thr. \\
+      \midrule
+      Baseline & \OLSRbPDR\% & \OLSRbDelay & \OLSRbThr \\
+      + Security & \OLSRsPDR\% & 0.261 & 189.7 \\
+      + Blackhole & \OLSRbhPDR\% & 0.266 & 136.5 \\
+      + IDS & \OLSRidsPDR\% & 0.261 & 170.0 \\
+      \bottomrule
+    \end{tabular}
+    \vspace{0.3cm}
+    \small Security improves OLSR PDR from \OLSRbPDR\% to \OLSRsPDR\%.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Blackhole Attack Impact}
+  \includegraphics[width=0.92\linewidth]{04_chart_attack_impact.png}
+  \small Attack impact on packet delivery for AODV and OLSR routing protocols.
+\end{frame}
+
+\begin{frame}{AODV vs OLSR Comparison}
+  \includegraphics[width=0.95\linewidth]{05_chart_routing_comparison.png}
+\end{frame}
+
+\begin{frame}{Security Overhead}
+  \includegraphics[width=0.75\linewidth]{06_chart_security_overhead.png}
+  \small Change in PDR and delay when security layer is enabled (vs baseline).
+\end{frame}
+
+\begin{frame}{Executive Summary}
+  \includegraphics[width=0.98\linewidth]{07_dashboard_summary.png}
+\end{frame}
+
+\begin{frame}[fragile]{IDS Detection}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{Detection rule}
+      \begin{itemize}
+        \item Monitor forward / drop counters per node
+        \item If drop ratio $>$ 80\% $\Rightarrow$ flag as blackhole
+        \item Node 50: 5 forwarded, 45 dropped = \textbf{90\%}
+      \end{itemize}
+    \end{block}
+    \begin{semiverbatim}
+[IDS] Node 50  fwd=5  drop=45
+      <<< BLACKHOLE DETECTED
+    \end{semiverbatim}
+    \column{0.48\textwidth}
+    \begin{alertblock}{IDS recovery (OLSR)}
+      \begin{itemize}
+        \item Without IDS: \OLSRbhPDR\% PDR
+        \item With IDS: \OLSRidsPDR\% PDR
+        \item Recovery: \textbf{+\IDSRecoveryOLSR\%}
+      \end{itemize}
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Broadcast Stress Test}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \includegraphics[width=\linewidth]{03_chart_broadcast.png}
+    \column{0.46\textwidth}
+    \begin{itemize}
+      \item 100 field units (double main scenario)
+      \item Same operational zone model
+      \item PDR drops to \BroadcastPDR\%
+      \item Shows scalability limit of flat MANET
+    \end{itemize}
+  \end{columns}
+\end{frame}

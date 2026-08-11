@@ -1,0 +1,171 @@
+================================================================================
+NS-3 EMERGENCY NETWORK SIMULATION - SCENARIO COMMANDS
+================================================================================
+
+Before running any scenario, ensure the NS-3 build is complete:
+  cd ns-3/build && cmake --build . -j4 && cd ../..
+
+================================================================================
+WHAT TO EXPECT IN TERMINAL OUTPUT
+================================================================================
+
+When running scenarios WITH BLACKHOLE ATTACK (--blackhole=1):
+  • 🚨 [DROP BLACKHOLE] warnings when blackhole node drops packets
+  • 🚨 BLACKHOLE DETECTED message when attack is confirmed (>80% drop rate)
+  • Periodic status updates showing dropped/forwarded packet counts
+  • Final IDS report showing suspicious node activity
+
+When running scenarios WITH SECURITY (--security=1):
+  • 🔒 SECURITY ENABLED banner
+  • Packet counts compared against behavioral thresholds
+  • Identification of anomalous forwarding patterns
+
+Color-coded output for easy scanning:
+  • 🔴 RED: Packet drops, attacks
+  • 🟡 YELLOW: Blackhole activity (tx/rx)
+  • 🔵 BLUE/CYAN: Simulation progress, timing
+  • 🟢 GREEN: Completion confirmations
+
+================================================================================
+BASIC SCENARIOS (No Security, No Blackhole)
+================================================================================
+
+1. AODV Routing Protocol
+   Command: ./run_scenario.sh aodv
+   Output XML: results/aman-anim-aodv.xml
+   View: ./view-anim.sh results/aman-anim-aodv.xml
+   Terminal: Clean output, just simulation progress
+
+2. OLSR Routing Protocol
+   Command: ./run_scenario.sh olsr
+   Output XML: results/aman-anim-olsr.xml
+   View: ./view-anim.sh results/aman-anim-olsr.xml
+   Terminal: Clean output, just simulation progress
+
+3. Broadcast Scenario
+   Command: ./run_scenario.sh broadcast
+   Output XML: results/aman-anim-broadcast.xml
+   View: ./view-anim.sh results/aman-anim-broadcast.xml
+   Terminal: Clean output, just simulation progress
+
+================================================================================
+SECURITY-ENABLED SCENARIOS (No Blackhole)
+================================================================================
+
+4. AODV with Security
+   Command: ./run_scenario.sh aodv --security=1
+   Output XML: results/aman-anim-aodv-secure.xml
+   View: ./view-anim.sh results/aman-anim-aodv-secure.xml
+
+5. OLSR with Security
+   Command: ./run_scenario.sh olsr --security=1
+   Output XML: results/aman-anim-olsr-secure.xml
+   View: ./view-anim.sh results/aman-anim-olsr-secure.xml
+
+================================================================================
+BLACKHOLE ATTACK SCENARIOS (No Security)
+================================================================================
+
+When you run these, watch the terminal output for attack detection!
+Node 50 will drop all forwarded packets → watch for 🚨 warnings
+
+6. AODV with Blackhole Attack
+   Command: ./run_scenario.sh aodv --blackhole=1
+   Output XML: results/aman-anim-aodv-blackhole.xml
+   View: ./view-anim.sh results/aman-anim-aodv-blackhole.xml
+   Terminal Output: 🚨 Shows packet drops by blackhole node
+   
+   Example terminal output:
+   ╔════════════════════════════════════════════════════╗
+   ║  🚨 BLACKHOLE NODE ACTIVATED                       ║
+   ║  Node 50 will drop all forwarded packets            ║
+   ║  Watch terminal for attack events...                ║
+   ╚════════════════════════════════════════════════════╝
+   
+   [DROP BLACKHOLE] 🚨 Node 50 DROPPED packet (1008 bytes)
+   [SIM TIME: 10.0s]  │  Blackhole - Forwarded: 2  Dropped: 45
+
+7. OLSR with Blackhole Attack
+   Command: ./run_scenario.sh olsr --blackhole=1
+   Output XML: results/aman-anim-olsr-blackhole.xml
+   View: ./view-anim.sh results/aman-anim-olsr-blackhole.xml
+   Terminal Output: 🚨 Shows packet drops by blackhole node
+
+================================================================================
+SECURE + BLACKHOLE ATTACK SCENARIOS
+================================================================================
+
+8. AODV with Security + Blackhole Attack
+   Command: ./run_scenario.sh aodv --security=1 --blackhole=1
+   Output XML: results/aman-anim-aodv-secure-blackhole.xml
+   View: ./view-anim.sh results/aman-anim-aodv-secure-blackhole.xml
+
+9. OLSR with Security + Blackhole Attack
+   Command: ./run_scenario.sh olsr --security=1 --blackhole=1
+   Output XML: results/aman-anim-olsr-secure-blackhole.xml
+   View: ./view-anim.sh results/aman-anim-olsr-secure-blackhole.xml
+
+================================================================================
+RUN ALL SCENARIOS AT ONCE
+================================================================================
+
+Run all 9 scenarios with full analysis:
+   Command: ./full_workflow.sh
+   
+This will:
+   - Run all scenarios above in sequence
+   - Generate XML animation files in results/
+   - Analyze results using scripts/analyze_results.py
+   - Generate visualization plots as simulation_analysis.png
+
+================================================================================
+QUICK WORKFLOW: CODE → BUILD → RUN → VIEW
+================================================================================
+
+For rapid iteration (edit code → see results):
+
+   # Step 1: Edit your simulation code (scratch/aman-emergency-network.cc)
+   
+   # Step 2: Build NS-3
+   cd ns-3/build && cmake --build . -j4 && cd ../..
+   
+   # Step 3: Run desired scenario (example: AODV)
+   ./run_scenario.sh aodv
+   
+   # Step 4: View animation in NetAnim
+   ./view-anim.sh results/aman-anim-aodv.xml
+      (NetAnim will open. Use Cmd+V in File → Open dialog to paste file path)
+
+================================================================================
+ANALYSIS COMMANDS
+================================================================================
+
+Analyze flow metrics from simulation results:
+   Command: ./scripts/analyze_results.py
+   Output: Displays PDR, Delay, and Throughput for each scenario
+
+Generate visualization plots:
+   Command: ./scripts/plot_results.py
+   Output: simulation_analysis.png in current directory
+
+Full analysis pipeline:
+   Command: ./analyze.sh
+   Output: Runs both analysis and plotting scripts
+
+================================================================================
+NOTES
+================================================================================
+
+- All animations are generated in results/ directory
+- Each scenario runs for 100 seconds of simulation time
+- Nodes move continuously (4-8 m/s random waypoint mobility)
+- Animation updates at 20fps (0.05s poll interval)
+- Network is centered at (250, 250) with 50-node topology
+- No text labels on nodes (clean animation)
+- Results include flow monitor data for metrics analysis
+
+Command Center (Node 0):      Light Red   (RGB: 255, 80, 80)   Size: 60px
+Regular Units (Nodes 1-49):   Light Blue  (RGB: 120, 160, 255) Size: 25px
+Blackhole Node (Node 50):     Gray        (RGB: 100, 100, 100) Size: 35px
+
+================================================================================
